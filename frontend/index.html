@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DukaanAI</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1a1a1a; }
+  header { background: #111; color: #fff; padding: 14px 20px; display: flex; gap: 16px; align-items: center; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  button { cursor: pointer; border: 0; border-radius: 6px; padding: 8px 14px; background: #e5e7eb; }
+  button.active { background: #2563eb; color: #fff; }
+  main { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+  section { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
+  .low { color: #b91c1c; font-weight: 600; }
+  input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; width: 90px; }
+  input.wide { width: 200px; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .hint { color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>DukaanAI</h1>
+  <button id="btn-retailer" class="active">Retailer (Kirana)</button>
+  <button id="btn-supplier">Supplier</button>
+</header>
+<main>
+  <p class="hint" id="hint"></p>
+  <div id="retailer">
+    <section><h2>Low-stock items</h2><table id="low"></table></section>
+    <section>
+      <h2>Compare suppliers</h2>
+      <div class="row">
+        <input class="wide" id="q" placeholder="e.g. Parle-G">
+        <input id="qty" type="number" min="1" value="20" title="Quantity">
+        <button id="search">Search</button>
+      </div>
+      <table id="results"></table>
+    </section>
+    <section><h2>Quotes received</h2><table id="quotes"></table></section>
+  </div>
+  <div id="supplier" hidden>
+    <section><h2>Incoming quote requests</h2><table id="requests"></table></section>
+    <section><h2>My catalog</h2><table id="catalog"></table></section>
+  </div>
+</main>
+<div id="widget"></div>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>
+<script>
+const API = "https://dukaan-ai-backend.vercel.app";
+const AGENTS = {
+  retailer: "agent_7601m8gyc8rdfser7xp9427a3pcy",
+  supplier: "agent_9101m8gycdczeaxt3qn3hpmbra8s",
+};
+const $ = (id) => document.getElementById(id);
+
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  if (!r.ok) throw new Error(path + " -> " + r.status);
+  return r.json();
+}
+const send = (method, path, body) =>
+  api(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+function render(table, headers, rows) {
+  table.replaceChildren();
+  const head = table.insertRow();
+  headers.forEach((h) => { const th = document.createElement("th"); th.textContent = h; head.appendChild(th); });
+  if (!rows.length) {
+    const td = table.insertRow().insertCell(); td.colSpan = headers.length; td.textContent = "Nothing yet"; return;
+  }
+  rows.forEach((cells) => {
+    const tr = table.insertRow();
+    cells.forEach((c) => {
+      const td = tr.insertCell();
+      if (c instanceof Node) td.appendChild(c); else td.textContent = c;
+    });
+  });
+}
+function button(label, onClick) {
+  const b = document.createElement("button"); b.textContent = label; b.onclick = onClick; return b;
+}
+
+async function loadRetailer() {
+  const low = await api("/api/retailer/inventory/low-stock");
+  render($("low"), ["Product", "Stock", "Threshold"], low.map((i) => [i.product_name, i.current_stock + " " + i.unit, i.low_stock_threshold]));
+  const quotes = await api("/api/retailer/quotes");
+  render($("quotes"), ["Product", "Supplier", "Price/unit", "MOQ", "Notes"],
+    quotes.map((q) => [q.product_name, q.supplier_name, "₹" + q.offered_price_per_unit, q.min_order_quantity, q.notes || ""]));
+}
+async function searchSuppliers() {
+  const query = $("q").value.trim(); if (!query) return;
+  const quantity = Number($("qty").value) || 1;
+  const res = await api("/api/retailer/suppliers/search?query=" + encodeURIComponent(query) + "&quantity=" + quantity);
+  render($("results"), ["Product", "Supplier", "Price", "MOQ", "Pack", "Can fulfil", ""],
+    res.map((r) => [r.product_name, r.supplier_name, "₹" + r.wholesale_price, r.min_order_quantity, r.packaging,
+      r.can_fulfill_quantity ? "Yes" : "No",
+      button("Request quote", async () => {
+        await send("POST", "/api/retailer/quote-requests",
+          { retailer_id: 1, product_id: r.product_id, requested_quantity: quantity, target_supplier_id: r.supplier_id });
+        alert("Quote requested from " + r.supplier_name);
+      })]));
+}
+async function loadSupplier() {
+  const reqs = await api("/api/supplier/quote-requests");
+  render($("requests"), ["#", "Retailer", "Product", "Qty", "Status", "Quote"], reqs.map((r) => {
+    const price = document.createElement("input"); price.type = "number"; price.step = "0.01"; price.placeholder = "₹/unit";
+    return [r.request_id, r.retailer_name, r.product_name, r.requested_quantity, r.status,
+      r.status === "OPEN" ? wrap(price, button("Send", async () => {
+        if (!price.value) return;
+        await send("POST", "/api/supplier/quote-requests/" + r.request_id + "/quote",
+          { supplier_id: 1, offered_price_per_unit: Number(price.value), min_order_quantity: 1 });
+        loadSupplier();
+      })) : "Quoted"];
+  }));
+  const cat = await api("/api/supplier/catalog");
+  render($("catalog"), ["Product", "Price", "Stock", "MOQ", "Pack", ""], cat.map((i) => {
+    const price = document.createElement("input"); price.type = "number"; price.step = "0.01"; price.value = i.wholesale_price;
+    return [i.product_name, price, i.available_stock, i.min_order_quantity, i.packaging,
+      button("Save", async () => {
+        await send("PATCH", "/api/supplier/catalog/" + i.item_id, { wholesale_price: Number(price.value) });
+        loadSupplier();
+      })];
+  }));
+}
+function wrap(...nodes) { const s = document.createElement("span"); nodes.forEach((n) => s.appendChild(n)); return s; }
+
+function setRole(role) {
+  $("retailer").hidden = role !== "retailer";
+  $("supplier").hidden = role !== "supplier";
+  $("btn-retailer").classList.toggle("active", role === "retailer");
+  $("btn-supplier").classList.toggle("active", role === "supplier");
+  $("hint").textContent = role === "retailer"
+    ? "Talk to the Retailer voice agent with the widget at the bottom right."
+    : "Talk to the Supplier voice agent with the widget at the bottom right.";
+  const w = document.createElement("elevenlabs-convai");
+  w.setAttribute("agent-id", AGENTS[role]);
+  $("widget").replaceChildren(w);
+  (role === "retailer" ? loadRetailer() : loadSupplier()).catch((e) => ($("hint").textContent = "Error: " + e.message));
+}
+$("btn-retailer").onclick = () => setRole("retailer");
+$("btn-supplier").onclick = () => setRole("supplier");
+$("search").onclick = () => searchSuppliers().catch((e) => alert(e.message));
+setRole("retailer");
+</script>
+</body>
+</html>
