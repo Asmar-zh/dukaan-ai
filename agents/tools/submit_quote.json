@@ -1,0 +1,25 @@
+{
+  "tool_id": "tool_8301m8h0jknvf1ra7qbt783gab1y",
+  "tool_config": {
+    "type": "webhook",
+    "name": "submit_quote",
+    "description": "Submit a formal quote for a retailer's quotation request. Use request_id from get_quote_requests. Confirm price and minimum order quantity with the supplier before calling.",
+    "api_schema": {
+      "method": "POST",
+      "url": "https://dukaan-ai-backend.vercel.app/api/supplier/quote-requests/{request_id}/quote",
+      "path_params_schema": {
+        "request_id": { "type": "integer", "description": "request_id from get_quote_requests" }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "required": ["offered_price_per_unit"],
+        "properties": {
+          "supplier_id": { "type": "integer", "constant_value": 1 },
+          "offered_price_per_unit": { "type": "number", "description": "Quoted price per unit in rupees" },
+          "min_order_quantity": { "type": "integer", "description": "Minimum order quantity for this quote" },
+          "notes": { "type": "string", "description": "Optional notes for the retailer" }
+        }
+      }
+    }
+  }
+}

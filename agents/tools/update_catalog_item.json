@@ -1,0 +1,23 @@
+{
+  "tool_id": "tool_0801m8h0jkjyf469an3jctf3rnzm",
+  "tool_config": {
+    "type": "webhook",
+    "name": "update_catalog_item",
+    "description": "Update the wholesale price, available stock or minimum order quantity of one catalog item. Use item_id from get_supplier_catalog. Only send the fields the supplier asked to change, and confirm the change before calling.",
+    "api_schema": {
+      "method": "PATCH",
+      "url": "https://dukaan-ai-backend.vercel.app/api/supplier/catalog/{item_id}",
+      "path_params_schema": {
+        "item_id": { "type": "integer", "description": "Catalog item_id from get_supplier_catalog" }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "properties": {
+          "wholesale_price": { "type": "number", "description": "New wholesale price per unit in rupees" },
+          "available_stock": { "type": "integer", "description": "New available stock" },
+          "min_order_quantity": { "type": "integer", "description": "New minimum order quantity" }
+        }
+      }
+    }
+  }
+}

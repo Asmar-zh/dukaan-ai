@@ -1,0 +1,22 @@
+{
+  "tool_id": "tool_4901m8h0jkjgejm82e56pq60fc85",
+  "tool_config": {
+    "type": "webhook",
+    "name": "request_quote",
+    "description": "Request a wholesale quotation for a product. Use product_id and supplier_id from search_suppliers. Only call after the owner confirms the product and quantity. This does not place an order or take payment.",
+    "api_schema": {
+      "method": "POST",
+      "url": "https://dukaan-ai-backend.vercel.app/api/retailer/quote-requests",
+      "request_body_schema": {
+        "type": "object",
+        "required": ["product_id", "requested_quantity"],
+        "properties": {
+          "retailer_id": { "type": "integer", "constant_value": 1 },
+          "product_id": { "type": "integer", "description": "Product id from search_suppliers" },
+          "requested_quantity": { "type": "integer", "description": "Units requested" },
+          "target_supplier_id": { "type": "integer", "description": "Optional supplier_id to send the request to; omit to send to all suppliers" }
+        }
+      }
+    }
+  }
+}

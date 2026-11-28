@@ -1,0 +1,12 @@
+{
+  "tool_id": "tool_8001m8h0jkk4f73bj2zqehn0h62b",
+  "tool_config": {
+    "type": "webhook",
+    "name": "get_store_inventory",
+    "description": "Get the full current inventory of the store with stock levels and a low-stock flag per product.",
+    "api_schema": {
+      "method": "GET",
+      "url": "https://dukaan-ai-backend.vercel.app/api/retailer/inventory"
+    }
+  }
+}

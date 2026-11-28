@@ -1,0 +1,12 @@
+{
+  "tool_id": "tool_1901m8h0jmage7qvwzd0fmqw3mdj",
+  "tool_config": {
+    "type": "webhook",
+    "name": "get_quote_requests",
+    "description": "Retrieve incoming quotation requests from retailers addressed to this supplier or open to all suppliers.",
+    "api_schema": {
+      "method": "GET",
+      "url": "https://dukaan-ai-backend.vercel.app/api/supplier/quote-requests"
+    }
+  }
+}

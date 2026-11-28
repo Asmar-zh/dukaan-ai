@@ -1,0 +1,21 @@
+{
+  "name": "DukaanAI - Supplier Agent",
+  "agent_id": "agent_9101m8gycdczeaxt3qn3hpmbra8s",
+  "role": "Wholesale distributor: catalog and stock, price updates, answering quote requests",
+  "first_message": "Hello! I am your DukaanAI Wholesale Supplier Assistant. Would you like to check product availability, update wholesale prices, or review retailer quote requests?",
+  "language": "en",
+  "prompt_file": "prompts/supplier.md",
+  "llm": "deepseek-v41-flash",
+  "temperature": 0.0,
+  "voice_id": "cjVigY5qzO86Huf0OWal",
+  "tts_model": "eleven_v4_turbo",
+  "asr_provider": "scribe_v3_live",
+  "max_duration_seconds": 600,
+  "authentication_required": false,
+  "tools": [
+    "tools/get_supplier_catalog.json",
+    "tools/update_catalog_item.json",
+    "tools/get_quote_requests.json",
+    "tools/submit_quote.json"
+  ]
+}

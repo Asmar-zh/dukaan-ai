@@ -1,0 +1,12 @@
+{
+  "tool_id": "tool_5601m8h0jm11ejmv4asdtmhbm9n5",
+  "tool_config": {
+    "type": "webhook",
+    "name": "get_low_stock_items",
+    "description": "Get the store's low-stock items (stock at or below the reorder threshold). Use when the owner asks what is running low or what to reorder.",
+    "api_schema": {
+      "method": "GET",
+      "url": "https://dukaan-ai-backend.vercel.app/api/retailer/inventory/low-stock"
+    }
+  }
+}

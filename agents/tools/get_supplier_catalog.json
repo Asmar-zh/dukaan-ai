@@ -1,0 +1,12 @@
+{
+  "tool_id": "tool_8301m8h0jkp2e3e8wf0gzv5v3nvj",
+  "tool_config": {
+    "type": "webhook",
+    "name": "get_supplier_catalog",
+    "description": "Get this supplier's catalog with wholesale price, available stock, minimum order quantity and packaging. Returns item_id needed to update an item.",
+    "api_schema": {
+      "method": "GET",
+      "url": "https://dukaan-ai-backend.vercel.app/api/supplier/catalog"
+    }
+  }
+}

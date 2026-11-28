@@ -1,0 +1,22 @@
+{
+  "name": "DukaanAI - Retailer Agent",
+  "agent_id": "agent_7601m8gyc8rdfser7xp9427a3pcy",
+  "role": "Kirana store owner: inventory, supplier price comparison, quote requests",
+  "first_message": "Namaste! I am your DukaanAI Kirana Assistant. How can I help you check your store inventory or compare supplier wholesale prices today?",
+  "language": "en",
+  "prompt_file": "prompts/retailer.md",
+  "llm": "deepseek-v41-flash",
+  "temperature": 0.0,
+  "voice_id": "cjVigY5qzO86Huf0OWal",
+  "tts_model": "eleven_v4_turbo",
+  "asr_provider": "scribe_v3_live",
+  "max_duration_seconds": 600,
+  "authentication_required": false,
+  "tools": [
+    "tools/get_low_stock_items.json",
+    "tools/get_store_inventory.json",
+    "tools/search_suppliers.json",
+    "tools/request_quote.json",
+    "tools/get_received_quotes.json"
+  ]
+}

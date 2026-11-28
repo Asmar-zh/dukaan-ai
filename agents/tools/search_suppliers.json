@@ -1,0 +1,19 @@
+{
+  "tool_id": "tool_5801m8h0jkk1ev9s4bwffe1x5fz7",
+  "tool_config": {
+    "type": "webhook",
+    "name": "search_suppliers",
+    "description": "Search suppliers for a grocery product by name (e.g. Parle-G, Fortune Oil, Tata Salt) and compare wholesale price, minimum order quantity, packaging and whether the supplier can fulfil the quantity. Results are sorted cheapest first. Returns supplier_id and product_id needed to request a quote.",
+    "api_schema": {
+      "method": "GET",
+      "url": "https://dukaan-ai-backend.vercel.app/api/retailer/suppliers/search",
+      "query_params_schema": {
+        "properties": {
+          "query": { "type": "string", "description": "Product name or part of it, e.g. Parle-G" },
+          "quantity": { "type": "integer", "description": "How many units the owner wants to buy" }
+        },
+        "required": ["query"]
+      }
+    }
+  }
+}

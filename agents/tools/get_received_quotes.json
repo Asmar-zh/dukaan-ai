@@ -1,0 +1,12 @@
+{
+  "tool_id": "tool_4301m8h0jkj5fq1t72vqmpmphhmm",
+  "tool_config": {
+    "type": "webhook",
+    "name": "get_received_quotes",
+    "description": "Retrieve the quotations suppliers have sent back to this store, with price per unit, minimum order quantity and notes.",
+    "api_schema": {
+      "method": "GET",
+      "url": "https://dukaan-ai-backend.vercel.app/api/retailer/quotes"
+    }
+  }
+}

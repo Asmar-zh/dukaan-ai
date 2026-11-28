@@ -3,8 +3,10 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Vercel's filesystem is read-only except /tmp
-DATABASE_URL = "sqlite:////tmp/dukaan.db" if os.environ.get("VERCEL") else "sqlite:///./dukaan.db"
+# DATABASE_URL overrides the default; Vercel's filesystem is read-only except /tmp
+DATABASE_URL = os.environ.get("DATABASE_URL") or (
+    "sqlite:////tmp/dukaan.db" if os.environ.get("VERCEL") else "sqlite:///./dukaan.db"
+)
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
